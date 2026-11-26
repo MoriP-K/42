@@ -2,6 +2,8 @@ const API = "https://api.intra.42.fr";
 const UID = process.env.EXPO_PUBLIC_42_UID;
 const SECRET = process.env.EXPO_PUBLIC_42_SECRET;
 
+let token: {  value: string; expiresAt: number } | null = null;
+
 export async function fetchToken() {
 	console.log("fetch token");
 
@@ -15,6 +17,18 @@ export async function fetchToken() {
 	});
 	const data = await res.json();
 	return data;
+}
+
+async function getToken(): Promise<string> {
+	if (token && Date.now() < token.expiresAt) {
+		return token.value;
+	}
+	const data = await fetchToken();
+	token = {
+		value: data.access_token,
+		expiresAt: Date.now() + data.expires_in * 1000,
+	};
+	return token.value;
 }
 
 export async function getUser(login: string) {
