@@ -8,13 +8,19 @@ export class ApiError extends Error {
 	kind: ApiErrorKind;
 	constructor(kind: ApiErrorKind, message: string) {
 		super(message);
+		this.name = "ApiError";
 		this.kind = kind;
 	}
 }
 
 let token: {  value: string; expiresAt: number } | null = null;
 
-export async function fetchToken() {
+
+export function breakToken() {
+	token = { value: "invalid_token", expiresAt: Date.now() + 60 * 60 * 1000 };
+}
+
+async function fetchToken() {
 	console.log("fetch token");
 
 	if (!UID || !SECRET) {
@@ -28,19 +34,18 @@ export async function fetchToken() {
 			headers: { "Content-Type": "application/x-www-form-urlencoded" },
 			body:
 			"grant_type=client_credentials" +
-			`&client_id=${encodeURIComponent(UID ?? "")}` +
-			`&client_secret=${encodeURIComponent(SECRET ?? "")}`,
+			`&client_id=${encodeURIComponent(UID)}` +
+			`&client_secret=${encodeURIComponent(SECRET)}`,
 		});
 	} catch {
 		throw new ApiError("network", "Could not connect to the network");
 	}
 
 	if (!res.ok) {
-		throw new ApiError("auth", "Could not fetch token");
+		throw new ApiError("auth", `Could not fetch token (${res.status})`);
 	}
 
-	const data = await res.json();
-	return data;
+	return await res.json();
 }
 
 async function getToken(): Promise<string> {
@@ -50,31 +55,42 @@ async function getToken(): Promise<string> {
 	const data = await fetchToken();
 	token = {
 		value: data.access_token,
-		expiresAt: Date.now() + data.expires_in * 1000,
+		expiresAt: Date.now() + (data.expires_in - 60) * 1000,
 	};
 	return token.value;
 }
 
-export async function getUser(login: string) {
+export async function apiGet(path: string, retry = false): Promise<any> {
 	const accessToken = await getToken();
 
 	let res: Response;
 	try {
-		res = await fetch(`${API}/v2/users/${encodeURIComponent(login)}`, {
+		res = await fetch(`${API}${path}`, {
 			headers: { Authorization: `Bearer ${accessToken}` },
 		});
 	} catch {
 		throw new ApiError("network", "Could not connect to the network");
 	}
-	if (res.status == 404) {
+	if (res.status === 401) {
+		token = null;
+		if (!retry) {
+			console.log("token rejected, retrying");
+			return apiGet(path, true);
+		}
+		throw new ApiError("auth", "Access token was rejected");
+	}
+	if (res.status === 404) {
 		throw new ApiError("not_found", "login name not found");
 	}
-	if (res.status == 429) {
+	if (res.status === 429) {
 		throw new ApiError("rate_limit", "Too many requests. Wait for a minute");
 	}
 	if (!res.ok) {
 		throw new ApiError("server", `A server error occurred(${res.status})`)
 	}
-	const data = await res.json();
-	return data;
+	return await res.json();
+}
+
+export async function getUser(login: string) {
+	return apiGet(`/v2/users/${encodeURIComponent(login)}`);
 }

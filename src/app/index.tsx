@@ -1,24 +1,27 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { getUser, ApiError } from "@/lib/api42";
-import { setGestureState } from "react-native-reanimated";
+import { getUser, ApiError, breakToken } from "@/lib/api42";
 
 export default function SearchScreen() {
 	const [login, setLogin] = useState("");
 	const [result, setResult] = useState("");
+	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
 
 	async function onSearch() {
-		setResult("");
-		setError("");
+		if (loading) return;
 
 		const name = login.trim().toLowerCase();
+		setResult("");
+		setError("");
 		if (name === "") {
 			setError("Please input login name");
 			return;
 		}
 
+		setLoading(true);
 		try {
+			// breakToken(); // TEST
 			const user = await getUser(name);
 			setResult(`${user.login} / ${user.displayname}`);
 		} catch (e) {
@@ -29,6 +32,8 @@ export default function SearchScreen() {
 				console.log("unknown error:", e);
 				setError("unexpected error occurred");
 			}
+		} finally {
+			setLoading(false);
 		}
 	}
 
@@ -42,10 +47,16 @@ export default function SearchScreen() {
 				placeholder="42 login"
 				autoCapitalize="none"
 				autoCorrect={false}
+				onSubmitEditing={onSearch}
+				returnKeyType="search"
 			/>
 
-			<Pressable style={styles.button} onPress={onSearch}>
-				<Text style={styles.buttonText}>Search</Text>
+			<Pressable
+				style={[styles.button, loading && styles.buttonDisabled]}
+				onPress={onSearch}
+				disabled={loading}
+			>
+				<Text style={styles.buttonText}>{loading ? "Searching..." : "Search"}</Text>
 			</Pressable>
 
 			<Text style={styles.result}>{result}</Text>
@@ -62,4 +73,5 @@ const styles = StyleSheet.create({
 	buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
 	result: { textAlign: "center", fontSize: 16 },
 	error: { textAlign: "center", fontSize: 14, color: "#d33" },
+	buttonDisabled: { opacity: 0.5 },
 });
