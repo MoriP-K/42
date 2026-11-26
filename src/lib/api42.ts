@@ -16,3 +16,13 @@ export async function fetchToken() {
 	const data = await res.json();
 	return data;
 }
+
+export async function getUser(login: string) {
+	const tokenData = await fetchToken();
+
+	const res = await fetch(`${API}/v2/users/${encodeURIComponent(login)}`, {
+		headers: { Authorization: `Bearer ${tokenData.access_token}` },
+	});
+	const data = await res.json();
+	return data;
+}

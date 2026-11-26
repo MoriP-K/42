@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { fetchToken } from "@/lib/api42";
+import { getUser } from "@/lib/api42";
 
 export default function SearchScreen() {
 	const [login, setLogin] = useState("");
 	const [result, setResult] = useState("");
 
 	async function onSearch() {
-		const data = await fetchToken();
-		console.log("expires_in:", data.expires_in);
-		setResult(data.access_token ? "Got token!" : "failed to get token...");
+		const user = await getUser(login);
+		console.log("user:", user.login);
+		setResult(`${user.login} / ${user.displayname}`);
 	}
 
 	return (
