@@ -1,0 +1,18 @@
+const API = "https://api.intra.42.fr";
+const UID = process.env.EXPO_PUBLIC_42_UID;
+const SECRET = process.env.EXPO_PUBLIC_42_SECRET;
+
+export async function fetchToken() {
+	console.log("fetch token");
+
+	const res = await fetch(`${API}/oauth/token`, {
+		method: "POST",
+		headers: { "Content-Type": "application/x-www-form-urlencoded" },
+		body:
+			"grant_type=client_credentials" +
+			`&client_id=${encodeURIComponent(UID ?? "")}` +
+			`&client_secret=${encodeURIComponent(SECRET ?? "")}`,
+	});
+	const data = await res.json();
+	return data;
+}
