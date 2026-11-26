@@ -1,15 +1,35 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { getUser } from "@/lib/api42";
+import { getUser, ApiError } from "@/lib/api42";
+import { setGestureState } from "react-native-reanimated";
 
 export default function SearchScreen() {
 	const [login, setLogin] = useState("");
 	const [result, setResult] = useState("");
+	const [error, setError] = useState("");
 
 	async function onSearch() {
-		const user = await getUser(login);
-		console.log("user:", user.login);
-		setResult(`${user.login} / ${user.displayname}`);
+		setResult("");
+		setError("");
+
+		const name = login.trim().toLowerCase();
+		if (name === "") {
+			setError("Please input login name");
+			return;
+		}
+
+		try {
+			const user = await getUser(name);
+			setResult(`${user.login} / ${user.displayname}`);
+		} catch (e) {
+			if (e instanceof ApiError) {
+				console.log("api error:", e.kind);
+				setError(e.message);
+			} else {
+				console.log("unknown error:", e);
+				setError("unexpected error occurred");
+			}
+		}
 	}
 
 	return (
@@ -29,6 +49,7 @@ export default function SearchScreen() {
 			</Pressable>
 
 			<Text style={styles.result}>{result}</Text>
+			<Text style={styles.error}>{error}</Text>
 		</View>
 	);
 }
@@ -40,4 +61,5 @@ const styles = StyleSheet.create({
 	button: { backgroundColor: "#00babc", borderRadius: 8, padding: 14, alignItems: "center" },
 	buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
 	result: { textAlign: "center", fontSize: 16 },
+	error: { textAlign: "center", fontSize: 14, color: "#d33" },
 });

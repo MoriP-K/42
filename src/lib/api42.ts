@@ -2,19 +2,43 @@ const API = "https://api.intra.42.fr";
 const UID = process.env.EXPO_PUBLIC_42_UID;
 const SECRET = process.env.EXPO_PUBLIC_42_SECRET;
 
+export type ApiErrorKind = "not_found" | "network" | "auth" | "rate_limit" | "server";
+
+export class ApiError extends Error {
+	kind: ApiErrorKind;
+	constructor(kind: ApiErrorKind, message: string) {
+		super(message);
+		this.kind = kind;
+	}
+}
+
 let token: {  value: string; expiresAt: number } | null = null;
 
 export async function fetchToken() {
 	console.log("fetch token");
 
-	const res = await fetch(`${API}/oauth/token`, {
-		method: "POST",
-		headers: { "Content-Type": "application/x-www-form-urlencoded" },
-		body:
+	if (!UID || !SECRET) {
+		throw new ApiError("auth", "UID / SECRET is not set on .env");
+	}
+
+	let res: Response;
+	try {
+		res = await fetch(`${API}/oauth/token`, {
+			method: "POST",
+			headers: { "Content-Type": "application/x-www-form-urlencoded" },
+			body:
 			"grant_type=client_credentials" +
 			`&client_id=${encodeURIComponent(UID ?? "")}` +
 			`&client_secret=${encodeURIComponent(SECRET ?? "")}`,
-	});
+		});
+	} catch {
+		throw new ApiError("network", "Could not connect to the network");
+	}
+
+	if (!res.ok) {
+		throw new ApiError("auth", "Could not fetch token");
+	}
+
 	const data = await res.json();
 	return data;
 }
@@ -32,11 +56,25 @@ async function getToken(): Promise<string> {
 }
 
 export async function getUser(login: string) {
-	const tokenData = await fetchToken();
+	const accessToken = await getToken();
 
-	const res = await fetch(`${API}/v2/users/${encodeURIComponent(login)}`, {
-		headers: { Authorization: `Bearer ${tokenData.access_token}` },
-	});
+	let res: Response;
+	try {
+		res = await fetch(`${API}/v2/users/${encodeURIComponent(login)}`, {
+			headers: { Authorization: `Bearer ${accessToken}` },
+		});
+	} catch {
+		throw new ApiError("network", "Could not connect to the network");
+	}
+	if (res.status == 404) {
+		throw new ApiError("not_found", "login name not found");
+	}
+	if (res.status == 429) {
+		throw new ApiError("rate_limit", "Too many requests. Wait for a minute");
+	}
+	if (!res.ok) {
+		throw new ApiError("server", `A server error occurred(${res.status})`)
+	}
 	const data = await res.json();
 	return data;
 }
