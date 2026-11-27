@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator, Keyboard } from "react-native";
 import { getUser, ApiError, breakToken } from "@/lib/api42";
 
 export default function SearchScreen() {
@@ -11,14 +11,16 @@ export default function SearchScreen() {
 	async function onSearch() {
 		if (loading) return;
 
-		const name = login.trim().toLowerCase();
 		setResult("");
 		setError("");
+
+		const name = login.trim().toLowerCase();
 		if (name === "") {
 			setError("Please input login name");
 			return;
 		}
 
+		Keyboard.dismiss(); // close keyboard
 		setLoading(true);
 		try {
 			// breakToken(); // TEST
@@ -44,11 +46,12 @@ export default function SearchScreen() {
 				style={styles.input}
 				value={login}
 				onChangeText={setLogin}
+				onSubmitEditing={onSearch}
+				returnKeyType="search"
 				placeholder="42 login"
 				autoCapitalize="none"
 				autoCorrect={false}
-				onSubmitEditing={onSearch}
-				returnKeyType="search"
+				editable={!loading}
 			/>
 
 			<Pressable
@@ -56,7 +59,11 @@ export default function SearchScreen() {
 				onPress={onSearch}
 				disabled={loading}
 			>
-				<Text style={styles.buttonText}>{loading ? "Searching..." : "Search"}</Text>
+				{loading ? (
+					<ActivityIndicator color="#ffff" />
+				) : (
+					<Text style={styles.buttonText}>Search</Text>
+				)}
 			</Pressable>
 
 			<Text style={styles.result}>{result}</Text>
@@ -70,8 +77,8 @@ const styles = StyleSheet.create({
 	title: { fontSize: 28, fontWeight: "bold", textAlign: "center" },
 	input: { borderWidth: 1, borderColor: "#ccc", borderRadius: 8, padding: 12, fontSize: 16 },
 	button: { backgroundColor: "#00babc", borderRadius: 8, padding: 14, alignItems: "center" },
+	buttonDisabled: { opacity: 0.6 },
 	buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
 	result: { textAlign: "center", fontSize: 16 },
 	error: { textAlign: "center", fontSize: 14, color: "#d33" },
-	buttonDisabled: { opacity: 0.5 },
 });
