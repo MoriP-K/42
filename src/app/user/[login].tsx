@@ -4,15 +4,15 @@ import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { getCurrentUser } from "@/lib/userStore";
 import { getAccessToken } from "@/lib/api42";
-import { processStyleValue } from "react-native-reanimated/lib/typescript/common";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function UserScreen() {
 	const router = useRouter();
 	const { login } = useLocalSearchParams<{ login: string }>();
 	const user = getCurrentUser();
-
 	const [token, setToken] = useState<string | null>(null);
 	const [imageFailed, setImageFailed] = useState(false);
+	const insets = useSafeAreaInsets();
 
 	useEffect(() => {
 		getAccessToken()
@@ -58,7 +58,10 @@ export default function UserScreen() {
 	return (
 		<ScrollView
 			contentInsetAdjustmentBehavior="automatic"
-			contentContainerStyle={styles.container}
+			contentContainerStyle={[
+				styles.container,
+				{ paddingLeft: 24 + insets.left, paddingRight: 24 + insets.right },
+			]}
 		>
 			<Stack.Screen options={{ title: user.login }} />
 			{avatarUrl && token && !imageFailed ? (
