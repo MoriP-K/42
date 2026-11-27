@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { getCurrentUser } from "@/lib/userStore";
 import { getAccessToken } from "@/lib/api42";
+import { processStyleValue } from "react-native-reanimated/lib/typescript/common";
 
 export default function UserScreen() {
 	const router = useRouter();
@@ -36,6 +37,8 @@ export default function UserScreen() {
 	const level = cursus ? cursus.level.toFixed(2) : "-";
 	const campuses = user.campus?.map((c: any) => c.name).join(", ") || "-";
 	const avatarUrl = user.image?.link ?? user.image?.versions?.medium ?? user.image_url ?? null;
+	const skills: { id: number; name: string; level: number }[] = [
+		...(cursus?.skills ?? [])].sort((a, b) => b.level - a.level);
 
 	const details: [string, string][] = [
 		["Login", user.login],
@@ -46,6 +49,8 @@ export default function UserScreen() {
 		["Evaluation points", String(user.correction_point ?? 0)],
 		["Email", user.email ?? "-"],
 	];
+
+	console.log(cursus.skills);
 
 	return (
 		<ScrollView
@@ -77,6 +82,30 @@ export default function UserScreen() {
 					</View>
 				))}
 			</View>
+			<Text style={styles.sectionTitle}>Skills</Text>
+			<View style={styles.card}>
+				{skills.length === 0 ? (
+					<Text style={styles.empty}>No skills yet</Text>
+				) : (
+					skills.map((s) => {
+						const lvl = Math.floor(s.level);
+						const pct = Math.round((s.level - lvl) * 100);
+						return (
+							<View key={s.id} style={styles.skill}>
+								<View style={styles.skillHead}>
+									<Text style={styles.skillName}>{s.name}</Text>
+									<Text style={styles.skillValue}>
+										{s.level.toFixed(2)} ・ Lv{lvl} ・ {pct}%
+									</Text>
+								</View>
+								<View style={styles.track}>
+									<View style={[styles.fill, { width: `${pct}%` }]} />
+								</View>
+							</View>
+						);
+					})
+				)}
+			</View>
 		</ScrollView>
 	)
 }
@@ -106,4 +135,12 @@ const styles = StyleSheet.create({
 	},
 	label: { color: "#666", fontSize: 15 },
 	value: { fontSize: 15, fontWeight: "600", flexShrink: 1, textAlign: "right" },
+	sectionTitle: { alignSelf: "flex-start", fontSize: 18, fontWeight: "bold" },
+	empty: { paddingVertical: 12, color: "#666" },
+	skill: { paddingVertical: 10, gap: 6 },
+	skillHead: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+	skillName: { fontSize: 15, flexShrink: 1 },
+	skillValue: { fontSize: 13, color: "#666", fontVariant: ["tabular-nums"] },
+	track: { height: 6, borderRadius: 3, backgroundColor: "#e5e5e5", overflow: "hidden" },
+	fill: { height: "100%", backgroundColor: "#00babc" },
 });
