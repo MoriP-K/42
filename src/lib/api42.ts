@@ -94,3 +94,7 @@ export async function apiGet(path: string, retry = false): Promise<any> {
 export async function getUser(login: string) {
 	return apiGet(`/v2/users/${encodeURIComponent(login)}`);
 }
+
+export async function getAccessToken(): Promise<string> {
+	return getToken();
+}

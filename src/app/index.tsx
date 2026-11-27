@@ -1,22 +1,31 @@
 import { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator, Keyboard } from "react-native";
+import {
+	View,
+	Text,
+	TextInput,
+	Pressable,
+	ActivityIndicator,
+	Keyboard,
+	StyleSheet,
+} from "react-native";
+import { useRouter } from "expo-router";
 import { getUser, ApiError, breakToken } from "@/lib/api42";
+import { setCurrentUser } from "@/lib/userStore";
 
 export default function SearchScreen() {
+	const router = useRouter();
 	const [login, setLogin] = useState("");
-	const [result, setResult] = useState("");
-	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
+	const [loading, setLoading] = useState(false);
 
 	async function onSearch() {
 		if (loading) return;
 
-		setResult("");
 		setError("");
 
 		const name = login.trim().toLowerCase();
 		if (name === "") {
-			setError("Please input login name");
+			setError("Please enter a login");
 			return;
 		}
 
@@ -25,7 +34,8 @@ export default function SearchScreen() {
 		try {
 			// breakToken(); // TEST
 			const user = await getUser(name);
-			setResult(`${user.login} / ${user.displayname}`);
+			setCurrentUser(user);
+			router.push({ pathname: "/user/[login]", params: { login: user.login } });
 		} catch (e) {
 			if (e instanceof ApiError) {
 				console.log("api error:", e.kind);
@@ -66,7 +76,6 @@ export default function SearchScreen() {
 				)}
 			</Pressable>
 
-			<Text style={styles.result}>{result}</Text>
 			<Text style={styles.error}>{error}</Text>
 		</View>
 	);
