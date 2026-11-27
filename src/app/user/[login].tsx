@@ -39,6 +39,11 @@ export default function UserScreen() {
 	const avatarUrl = user.image?.link ?? user.image?.versions?.medium ?? user.image_url ?? null;
 	const skills: { id: number; name: string; level: number }[] = [
 		...(cursus?.skills ?? [])].sort((a, b) => b.level - a.level);
+	const projects: any[] = (user.projects_users ?? [])
+		.filter((p: any) => p.status === "finished")
+		.sort((a: any, b: any) => (b.marked_at ?? "").localeCompare(a.marked_at ?? ""));
+	const passedCount = projects.filter((p) => p["validated?"]).length;
+	const failedCount = projects.length - passedCount; 
 
 	const details: [string, string][] = [
 		["Login", user.login],
@@ -49,8 +54,6 @@ export default function UserScreen() {
 		["Evaluation points", String(user.correction_point ?? 0)],
 		["Email", user.email ?? "-"],
 	];
-
-	console.log(cursus.skills);
 
 	return (
 		<ScrollView
@@ -106,6 +109,26 @@ export default function UserScreen() {
 					})
 				)}
 			</View>
+			<Text style={styles.sectionTitle}>
+				Projects ({passedCount} passed ・ {failedCount} failed)
+			</Text>
+			<View style={styles.card}>
+				{projects.length === 0 ? (
+					<Text style={styles.empty}>No finished projects yet</Text>
+				) : (
+					projects.map((p) => {
+						const passed = p["validated?"] === true;
+						return (
+							<View key={p.id} style={styles.row}>
+								<Text style={styles.projectName}>{p.project?.name ?? "-"}</Text>
+								<Text style={[styles.mark, passed ? styles.passed : styles.failed]}>
+									{passed ? "✓" : "✗"} {p.final_mark ?? "-"}
+								</Text>
+							</View>
+						);
+					})
+				)}
+			</View>
 		</ScrollView>
 	)
 }
@@ -143,4 +166,8 @@ const styles = StyleSheet.create({
 	skillValue: { fontSize: 13, color: "#666", fontVariant: ["tabular-nums"] },
 	track: { height: 6, borderRadius: 3, backgroundColor: "#e5e5e5", overflow: "hidden" },
 	fill: { height: "100%", backgroundColor: "#00babc" },
+	projectName: { fontSize: 15, flexShrink: 1 },
+	mark: { fontSize: 15, fontWeight: "600", fontVariant: ["tabular-nums"] },
+	passed: { color: "#1f8a4c" },
+	failed: { color: "#d33" },
 });

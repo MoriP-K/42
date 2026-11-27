@@ -21,8 +21,6 @@ export function breakToken() {
 }
 
 async function fetchToken() {
-	console.log("fetch token");
-
 	if (!UID || !SECRET) {
 		throw new ApiError("auth", "UID / SECRET is not set on .env");
 	}

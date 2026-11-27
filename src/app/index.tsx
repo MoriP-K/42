@@ -34,7 +34,6 @@ export default function SearchScreen() {
 		try {
 			// breakToken(); // TEST
 			const user = await getUser(name);
-			console.log(user);
 			setCurrentUser(user);
 			router.push({ pathname: "/user/[login]", params: { login: user.login } });
 		} catch (e) {
