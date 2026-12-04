@@ -16,5 +16,5 @@
   removed with `ssh-keygen -R`.
 - Host packages: build-essential bison gawk texinfo m4 patch python3 xz-utils wget git.
 - /bin/sh changed from dash to bash (`ln -sf bash /bin/sh`); awk → gawk, yacc → bison.
-- Book: LFS 12.X-sysv. version-check.sh: all OK (GCC 13.3.0, Binutils 2.42,
+- Book: LFS 12.4-sysv. version-check.sh: all OK (GCC 13.3.0, Binutils 2.42,
   kernel 7.0.0, 12 cores).

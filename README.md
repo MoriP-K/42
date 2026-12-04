@@ -4,7 +4,7 @@ Linux From Scratch (SysVinit edition) built in VirtualBox.
 
 | Item | Value |
 |---|---|
-| Book | LFS 12.X-sysv (stable) |
+| Book | LFS 12.4-sysv (stable) |
 | Login / hostname | kmoriyam |
 | Kernel | <X.Y.Z>-kmoriyam |
 | Init | SysVinit + LFS bootscripts |
