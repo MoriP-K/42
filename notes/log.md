@@ -18,3 +18,12 @@
 - /bin/sh changed from dash to bash (`ln -sf bash /bin/sh`); awk → gawk, yacc → bison.
 - Book: LFS 12.4-sysv. version-check.sh: all OK (GCC 13.3.0, Binutils 2.42,
   kernel 7.0.0, 12 cores).
+
+## Phase 2 — Target disk
+- ft_linux.vdi: 40 GB dynamic, ~/goinfre/vm/ft_linux/, attached to lfs-host on SATA port 1 (/dev/sdb).
+- Partitioned by hand with fdisk (MBR):
+  sdb1 512M  type 83  bootable → /boot   ext4  label lfs-boot
+  sdb2 2G    type 82           → swap    swap  label lfs-swap
+  sdb3 37.5G type 83           → /       ext4  label lfs-root
+- $LFS=/mnt/lfs and umask 022 set in /root/.bash_profile.
+- Mounts don't survive a reboot: run `sudo bash mount-lfs.sh` after every boot.
