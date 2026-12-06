@@ -27,3 +27,11 @@
   sdb3 37.5G type 83           → /       ext4  label lfs-root
 - $LFS=/mnt/lfs and umask 022 set in /root/.bash_profile.
 - Mounts don't survive a reboot: run `sudo bash mount-lfs.sh` after every boot.
+
+## Phase 3 — Sources
+- wget-list-sysv and md5sums from linuxfromscratch.org/lfs/view/12.4 (Tokyo mirror gave 503).
+- savannah redirected to an unreachable mirror (wget retried 20× ~2 min) →
+  replaced with download-mirror.savannah.gnu.org, added --timeout=30 --tries=3.
+- 14 files (mostly ftp.gnu.org) still failed; grub was half-downloaded (checksum FAILED) →
+  deleted it, fetched all 14 from mirror.freedif.org/pub/lfs/lfs-packages/12.4.
+- Result: 99 files, 581 MB, md5sum -c all OK. Backup copy on sgoinfre.
