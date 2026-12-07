@@ -35,3 +35,10 @@
 - 14 files (mostly ftp.gnu.org) still failed; grub was half-downloaded (checksum FAILED) →
   deleted it, fetched all 14 from mirror.freedif.org/pub/lfs/lfs-packages/12.4.
 - Result: 99 files, 581 MB, md5sum -c all OK. Backup copy on sgoinfre.
+
+## Phase 4a — Final preparations (book ch. 4)
+- $LFS layout: etc, var, usr/{bin,lib,sbin}, lib64, tools; bin/lib/sbin are symlinks to usr/*.
+- User lfs (uid 1001), owns etc, var, usr/*, lib64, tools.
+- /etc/bash.bashrc → /etc/bash.bashrc.NOUSE (Ubuntu's global bashrc leaked into lfs's shell).
+- lfs's ~/.bash_profile: exec env -i … (empty environment); ~/.bashrc: LFS, LC_ALL=POSIX,
+  LFS_TGT=x86_64-lfs-linux-gnu, PATH=/mnt/lfs/tools/bin:/usr/bin, MAKEFLAGS=-j12.
