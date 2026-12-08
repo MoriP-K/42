@@ -42,3 +42,6 @@
 - /etc/bash.bashrc → /etc/bash.bashrc.NOUSE (Ubuntu's global bashrc leaked into lfs's shell).
 - lfs's ~/.bash_profile: exec env -i … (empty environment); ~/.bashrc: LFS, LC_ALL=POSIX,
   LFS_TGT=x86_64-lfs-linux-gnu, PATH=/mnt/lfs/tools/bin:/usr/bin, MAKEFLAGS=-j12.
+
+## Phase 4 — Cross-toolchain (book ch. 5)
+- 5.2 Binutils 2.45 Pass 1: OK. 1 SBU = 46 s (real), -j12.
