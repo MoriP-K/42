@@ -45,3 +45,7 @@
 
 ## Phase 4 — Cross-toolchain (book ch. 5)
 - 5.2 Binutils 2.45 Pass 1: OK. 1 SBU = 46 s (real), -j12.
+- 5.3 GCC 15.2.0 Pass 1: OK (time: …). limits.h created.
+- 5.3 GCC 15.2.0 Pass 1: OK, limits.h created.
+- 5.4 Linux 6.16.x API headers: OK (600 files in usr/include/linux).
+- 5.5 Glibc 2.42: built (make 1m54s ≈ 2.5 SBU). Install + sanity check: to do.
