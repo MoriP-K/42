@@ -51,3 +51,9 @@
 - 5.5 Glibc 2.42: built (make 1m54s ≈ 2.5 SBU). Install + sanity check: to do.
 - 5.5 Glibc 2.42: installed, sanity check all OK.
 - 5.6 Libstdc++: OK (17 s). Chapter 5 complete.
+
+## Phase 6 — Cross Compiling Temporary Tools (book ch. 6)
+- 6.2–6.16: m4, ncurses, bash, coreutils, diffutils, file, findutils, gawk, grep, gzip,
+  make, patch, sed, tar, xz — all OK.
+- 6.17 Binutils 2.45 Pass 2: OK.
+- 6.18 GCC 15.2.0 Pass 2: OK (8m31s). Chapter 6 complete.
