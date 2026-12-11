@@ -36,16 +36,18 @@
   deleted it, fetched all 14 from mirror.freedif.org/pub/lfs/lfs-packages/12.4.
 - Result: 99 files, 581 MB, md5sum -c all OK. Backup copy on sgoinfre.
 
-## Phase 4a — Final preparations (book ch. 4)
+## Phase 4 — Final preparations (book ch. 4)
 - $LFS layout: etc, var, usr/{bin,lib,sbin}, lib64, tools; bin/lib/sbin are symlinks to usr/*.
 - User lfs (uid 1001), owns etc, var, usr/*, lib64, tools.
 - /etc/bash.bashrc → /etc/bash.bashrc.NOUSE (Ubuntu's global bashrc leaked into lfs's shell).
 - lfs's ~/.bash_profile: exec env -i … (empty environment); ~/.bashrc: LFS, LC_ALL=POSIX,
   LFS_TGT=x86_64-lfs-linux-gnu, PATH=/mnt/lfs/tools/bin:/usr/bin, MAKEFLAGS=-j12.
 
-## Phase 4 — Cross-toolchain (book ch. 5)
+## Phase 5 — Cross-toolchain (book ch. 5)
 - 5.2 Binutils 2.45 Pass 1: OK. 1 SBU = 46 s (real), -j12.
 - 5.3 GCC 15.2.0 Pass 1: OK (time: …). limits.h created.
 - 5.3 GCC 15.2.0 Pass 1: OK, limits.h created.
 - 5.4 Linux 6.16.x API headers: OK (600 files in usr/include/linux).
 - 5.5 Glibc 2.42: built (make 1m54s ≈ 2.5 SBU). Install + sanity check: to do.
+- 5.5 Glibc 2.42: installed, sanity check all OK.
+- 5.6 Libstdc++: OK (17 s). Chapter 5 complete.
