@@ -52,8 +52,15 @@
 - 5.5 Glibc 2.42: installed, sanity check all OK.
 - 5.6 Libstdc++: OK (17 s). Chapter 5 complete.
 
-## Phase 6 — Cross Compiling Temporary Tools (book ch. 6)
+## Phase 5 — Cross Compiling Temporary Tools (book ch. 6)
 - 6.2–6.16: m4, ncurses, bash, coreutils, diffutils, file, findutils, gawk, grep, gzip,
   make, patch, sed, tar, xz — all OK.
 - 6.17 Binutils 2.45 Pass 2: OK.
 - 6.18 GCC 15.2.0 Pass 2: OK (8m31s). Chapter 6 complete.
+
+## Phase 5 — Chroot and temporary tools (book ch. 7)
+- 7.2 ownership → root; 7.3 virtual FS mounted; 7.4 chroot OK (gcc 15.2.0 inside).
+- 7.5–7.6 FHS directory tree, /etc/passwd, /etc/group, log files.
+- 7.7–7.12 gettext, bison, perl 5.42, python 3.13.7, texinfo, util-linux: OK.
+- 7.13 cleanup (docs, .la, /tools removed). Checkpoint A: lfs-temp-tools-12.4.tar.xz,
+  1076 MB, on ~/sgoinfre/ft_linux/ (xz -T0, 2m40s).
