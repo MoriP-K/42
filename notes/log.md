@@ -92,3 +92,10 @@
   Root password set (/etc/shadow shows $y$ = yescrypt).
   - "libtool: warning: remember to run 'libtool --finish /lib'" is harmless.
 - Next: 8.29 GCC (long tests) → checkpoint B.
+- 8.29 GCC 15.2.0: make 8m46s. Tests: g++ 0 unexpected failures, libstdc++ 0,
+  gcc 4 (all gcc.target/i386/pr90579.c scan-assembler checks, likely due to
+  --enable-default-pie). Final sanity check OK: /usr/lib/libc.so.6, /usr/lib/ld-linux-x86-64.so.2.
+  First sanity-check attempt in /sources read stale ch.5 files (lfs-owned dummy.log,
+  fs.protected_regular blocked root's write in the sticky dir) → re-ran in the build dir.
+- 8.30–8.4x: … up to XML::Parser 2.47 (make test PASS), Intltool, … : OK.
+- Checkpoint lfs-ch8-kmod.tar.xz on ~/sgoinfre/ft_linux/ (size: …).
