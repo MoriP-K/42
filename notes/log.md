@@ -145,3 +145,7 @@
 - 8.86 Cleaning up: /tmp emptied, .la files and x86_64-lfs-linux-gnu* leftovers
   removed, `userdel -r tester` (warning: no mail spool, harmless).
 - Chapter 8 complete.
+
+## Phase 9 — System configuration (book ch. 9)
+- 9.2 LFS-Bootscripts: installed (/etc/rc.d/init.d, rc0.d–rc6.d, rcS.d).
+- 9.3 read (udev, uevents, modalias, coldplug with udevadm trigger).
