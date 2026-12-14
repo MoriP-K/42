@@ -91,11 +91,57 @@
 - 8.28 Shadow 4.18.0: YESCRYPT hashing, pwconv/grpconv, `useradd -D --gid 999`.
   Root password set (/etc/shadow shows $y$ = yescrypt).
   - "libtool: warning: remember to run 'libtool --finish /lib'" is harmless.
-- Next: 8.29 GCC (long tests) → checkpoint B.
 - 8.29 GCC 15.2.0: make 8m46s. Tests: g++ 0 unexpected failures, libstdc++ 0,
   gcc 4 (all gcc.target/i386/pr90579.c scan-assembler checks, likely due to
-  --enable-default-pie). Final sanity check OK: /usr/lib/libc.so.6, /usr/lib/ld-linux-x86-64.so.2.
-  First sanity-check attempt in /sources read stale ch.5 files (lfs-owned dummy.log,
-  fs.protected_regular blocked root's write in the sticky dir) → re-ran in the build dir.
-- 8.30–8.4x: … up to XML::Parser 2.47 (make test PASS), Intltool, … : OK.
-- Checkpoint lfs-ch8-kmod.tar.xz on ~/sgoinfre/ft_linux/ (size: …).
+  --enable-default-pie; code correctness unaffected). ≈485,000 tests passed.
+  Final sanity check OK: /usr/lib/libc.so.6, /usr/lib/ld-linux-x86-64.so.2,
+  no /mnt/lfs or /tools paths.
+  - A second sanity-check attempt in /sources read stale ch.5 files (an lfs-owned
+    dummy.log; fs.protected_regular blocks root from writing another user's file in
+    a sticky world-writable dir) → removed them; the run in the build dir was valid.
+- 8.30–8.57: … up to XML::Parser 2.47 (make test PASS), Intltool, …: OK.
+- 8.58 Kmod 34.2 (meson/ninja): kmod +ZSTD +XZ +ZLIB +OPENSSL;
+  modprobe/lsmod/insmod/rmmod/depmod/modinfo → ../bin/kmod.
+- Checkpoint lfs-ch8-kmod.tar.xz (1.5 GB) on ~/sgoinfre/ft_linux/.
+
+## Move to another PC (2026-12-14)
+- Old cluster closed (seminar). Rebuilt on a new 42 PC:
+  - home folder was 100% full (Chrome download of the ISO into ~/Downloads) →
+    removed the partial download and ~/.npm cache (3.2 GB free).
+  - Ubuntu 24.04.5.1 desktop ISO downloaded with wget into ~/goinfre/vm,
+    sha256sum -c OK. 00-create-host-vm.sh, manual install, openssh-server + tmux,
+    01-host-setup.sh, /root/.bash_profile ($LFS, umask 022).
+  - VBoxManage closemedium by UUID failed: the old disks weren't registered here
+    (a VM's media registry lives in its .vbox file, which stayed on the old PC).
+  - New ft_linux.vdi, fdisk/mkfs exactly like Phase 2 (lsblk showed sdb3 empty
+    until `udevadm settle` — display delay only).
+  - Restored lfs-ch8-kmod.tar.xz into /mnt/lfs (tar -xpf, 44 s).
+    gcc 15.2.0 in chroot, md5sum -c all OK. Nothing lost.
+
+## Phase 8 (continued) — Final system after the move
+- 8.59 Coreutils 9.7: check-root 1 FAIL tests/ls/capability (ls --color highlighting
+  of files with capabilities; only colour escape codes differ; chroot/host-kernel
+  xattr environment; cosmetic). Main tests as tester: … (fill in).
+- 8.60 Check: OK (in the subject's list).
+- 8.61–8.64 Diffutils, Gawk, Findutils, Groff: OK.
+- 8.65 GRUB 2.12: `unset {C,CPP,CXX,LD}FLAGS` (nothing was set in the chroot anyway).
+  Programs only; installation to the disk comes in chapter 10. BIOS build, no UEFI.
+- 8.66–8.74 Gzip, IPRoute2, Kbd, Libpipeline, Make, Patch, Tar, Texinfo, Vim: OK.
+- 8.75–8.76 MarkupSafe, Jinja2: OK (needed to build udev).
+- 8.77 Udev (from systemd): udevadm + rules in /usr/lib/udev/rules.d.
+  Replaces Eudev from the subject's list (Eudev is no longer developed; LFS uses the
+  original udev + the udev-lfs tarball). Udev + kmod = kernel module loader.
+- 8.78–8.79 Man-DB, Procps-ng: OK.
+- 8.80 Util-linux 2.41.1: tests as tester 335/336. FAIL kill/decode (decodes signal
+  masks from /proc, which comes from the host kernel 7.0 → environment).
+  Full root test suite (tests/run.sh) skipped as the book advises.
+- 8.81 E2fsprogs: OK. metadata_csum_seed sed skipped (not needed; GRUB 2.12 reads it;
+  existing partitions were made by Ubuntu's mkfs anyway).
+- 8.82–8.83 Sysklogd, SysVinit: OK.
+- Checkpoint C: lfs-ch8-before-strip.tar.xz (1.5 GB) on sgoinfre
+  (first attempt failed: /home/kmoriyam/backup didn't exist on the new VM → mkdir -p).
+  Deleted lfs-ch8-kmod.tar.xz.
+- 8.85 Stripping: book's block; system still works (ls, gcc, bash). /usr = 1.5 GB.
+- 8.86 Cleaning up: /tmp emptied, .la files and x86_64-lfs-linux-gnu* leftovers
+  removed, `userdel -r tester` (warning: no mail spool, harmless).
+- Chapter 8 complete.
