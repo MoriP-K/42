@@ -147,5 +147,27 @@
 - Chapter 8 complete.
 
 ## Phase 9 — System configuration (book ch. 9)
-- 9.2 LFS-Bootscripts: installed (/etc/rc.d/init.d, rc0.d–rc6.d, rcS.d).
-- 9.3 read (udev, uevents, modalias, coldplug with udevadm trigger).
+- 9.2 LFS-Bootscripts: installed (/etc/rc.d/init.d scripts; rc0.d–rc6.d and rcS.d
+  links: S## = start, K## = kill, number = order).
+- 9.3–9.4 read: udev (uevents, modalias → libkmod, coldplug via udevadm trigger/settle).
+  Kept predictable interface names (no 9.4 commands run).
+  - Interface name checked on lfs-host (same VirtualBox NIC, same PCI slot):
+    `ip -br link` → enp0s3 (en = Ethernet, p0 = PCI bus 0, s3 = slot 3).
+    To confirm with `ip link` after the first boot.
+- 9.5 Network (VirtualBox NAT values instead of the book's 192.168.1.x examples):
+  - /etc/sysconfig/ifconfig.enp0s3: ONBOOT=yes, SERVICE=ipv4-static, IP=10.0.2.15,
+    GATEWAY=10.0.2.2, PREFIX=24, BROADCAST=10.0.2.255.
+  - /etc/resolv.conf: nameserver 10.0.2.3 (VirtualBox DNS proxy → 42 PC's DNS).
+  - /etc/hostname: kmoriyam (subject requirement).
+  - /etc/hosts: localhost; 127.0.1.1 and 10.0.2.15 → kmoriyam.localdomain kmoriyam.
+- 9.6 SysV:
+  - /etc/inittab as in the book: default runlevel 3; si → rc S; l0–l6 → rc 0–6;
+    Ctrl+Alt+Del → shutdown -r; sulogin for S/1; agetty on tty1–tty6.
+  - /etc/sysconfig/clock: UTC=1 (VirtualBox hardware clock is UTC; TZ = Asia/Tokyo).
+  - /etc/sysconfig/console: UNICODE="1", FONT="Lat2-Terminus16", no KEYMAP
+    (US keyboard = kernel default keymap).
+  - rc.site: left as installed (all optional).
+- 9.7 Locale: en_US.UTF-8 checked (charmap UTF-8, int_prefix 1, USD).
+  /etc/profile: LANG=C.UTF-8 on the Linux console (TERM=linux), en_US.UTF-8 elsewhere.
+- 9.8 /etc/inputrc and 9.9 /etc/shells (/bin/sh, /bin/bash) as in the book.
+- Chapter 9 complete.
