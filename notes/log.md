@@ -171,3 +171,77 @@
   /etc/profile: LANG=C.UTF-8 on the Linux console (TERM=linux), en_US.UTF-8 elsewhere.
 - 9.8 /etc/inputrc and 9.9 /etc/shells (/bin/sh, /bin/bash) as in the book.
 - Chapter 9 complete.
+
+## Phase 10 — Making the system bootable (book ch. 10)
+- 10.2 /etc/fstab: /dev/sda3 / ext4 (fsck 1), /dev/sda1 /boot ext4 (fsck 2),
+  /dev/sda2 swap (pri=1), plus the book's virtual filesystems.
+  sda, not sdb: the disk is the only (first) disk when ft_linux boots in its own VM.
+  Separate /boot line added (not in the book's template).
+- 10.3 Kernel 6.16.1: sources unpacked straight into /usr/src/kernel-6.16.1 (subject rule).
+  make mrproper → defconfig (AHCI, e1000, ext4 built in) → menuconfig:
+  LOCALVERSION="-kmoriyam", LOCALVERSION_AUTO off, WERROR off, book's list
+  (PSI, MEMCG, DEVTMPFS(+MOUNT), UEVENT_HELPER off, SYSFB_SIMPLEFB, DRM_SIMPLEDRM,
+  DRM_FBDEV_EMULATION [in "Supported DRM clients"], FRAMEBUFFER_CONSOLE [appears after
+  fbdev], INTEL_IOMMU + IRQ_REMAP, KASLR, X2APIC, PCI_MSI, STACKPROTECTOR_STRONG).
+  `make kernelrelease` showed 6.16.1 until `make prepare` generated include/config/auto.conf.
+  Build 2m28s; rebuilt with KBUILD_BUILD_HOST=kmoriyam (root@kmoriyam, #2).
+  modules_install → /lib/modules/6.16.1-kmoriyam. /boot: vmlinuz-, System.map-, config-6.16.1-kmoriyam.
+  chown -R 0:0 sources; /etc/modprobe.d/usb.conf. Sources kept (not deleted).
+- 10.4 GRUB: grub-install --target=i386-pc /dev/sdb (NOT sda = Ubuntu).
+  grub.cfg adapted: part_msdos (MBR), root=(hd0,1) (/boot partition), kernel path without
+  /boot (separate partition), root=/dev/sda3. Rescue ISO skipped (no xorriso, no CD).
+
+## Phase 11 — First boot (book ch. 11)
+- Release files with VERSION_CODENAME="kmoriyam". Checkpoint D: lfs-ch10-before-boot.tar.xz (1.2 GB).
+- scripts/03-create-ftlinux-vm.sh: BIOS, 82540EM NIC on NAT, RTC UTC, VMSVGA, LFS disk on SATA port 0.
+  ft_linux.vdi detached from lfs-host first (a disk must never be used by two running VMs).
+- First boot: all bootscripts [OK]; udev "enp0s3: renamed from eth0"; swap sda2, / sda3, /boot sda1.
+  uname -r 6.16.1-kmoriyam, hostname kmoriyam, PID 1 init, udevd running.
+- Login: only root exists (no kmoriyam user in LFS).
+- DNS: 10.0.2.3 (VirtualBox DNS proxy) failed → resolv.conf 8.8.8.8 + 1.1.1.1.
+  ping to 10.0.2.2 fails: NAT doesn't pass ICMP (normal).
+  Python urllib: HTTP 302 → HTTPS handshake OK, only CERTIFICATE_VERIFY_FAILED (no CA certs yet).
+- PATH: added /usr/local/{sbin,bin} in /etc/profile (./configure's default prefix;
+  login.defs ENV_SUPATH only had /usr/sbin:/usr/bin).
+
+## Phase 12 — Download tools (BLFS 12.4)
+- No download tool yet → Python urllib. File transfer from the 42 PC:
+  VBoxManage modifyvm ft_linux --nat-localhostreachable1 on (VirtualBox 7 blocks the host's
+  localhost by default) + python3 -m http.server on the 42 PC, VM fetches from 10.0.2.2:8000.
+  Scripts in scripts/blfs (r, get.sh, b1–b4); md5 of all tarballs checked against BLFS.
+  /usr/local/bin/r = helper: download a script from the 42 PC, run it, log to /root/NAME.log.
+- libtasn1 4.20.0 (tests 9/9 + 31/31), p11-kit 0.25.5 (meson), make-ca 1.16.1
+  (make-ca -g fetched certdata.txt itself; /etc/ssl/certs 501 entries), wget 1.25.0.
+- wget -O /dev/null https://www.linuxfromscratch.org/ → 200 OK, certificate verified.
+- Bootstrap /root/fetch.py (certificate check disabled) removed after make-ca.
+
+### Rehearsal of the evaluation: download, build, install a package (GNU hello)
+Run in ft_linux as root. Shows the subject's "download source code" + "install packages".
+
+```bash
+cd /tmp
+wget https://ftp.gnu.org/gnu/hello/hello-2.12.2.tar.gz   # HTTPS, certificate verified (make-ca)
+tar -xf hello-2.12.2.tar.gz
+cd hello-2.12.2
+./configure                  # no --prefix → default /usr/local
+make
+make install                 # → /usr/local/bin/hello (+ man, info, translations)
+hello                        # → Hello, world!
+type hello                   # → hello is hashed (/usr/local/bin/hello)
+```
+
+- Works without extra steps because /usr/local/bin is in PATH (added to /etc/profile).
+- `which` is not in LFS (BLFS) → `type` is the bash built-in equivalent.
+- Uninstall (needs the build folder; /tmp is emptied at boot by the cleanfs bootscript):
+
+```bash
+cd /tmp/hello-2.12.2
+make uninstall
+```
+
+- LFS has no package manager (book 8.2): files installed by `make install` are only
+  tracked by the package's own Makefile.
+
+## Todo
+- `which` (BLFS script), module demo (modprobe/lsmod/rmmod), package-list check script,
+  config/ files in the repo, backup, freeze image + `shasum < ft_linux.vdi` → repo.
