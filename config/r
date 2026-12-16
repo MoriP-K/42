@@ -1,0 +1,5 @@
+#!/bin/bash
+# r NAME: download NAME from the 42 PC (10.0.2.2:8000), run it, log output to /root/NAME.log
+set -o pipefail
+python3 -c "import urllib.request as u,sys; u.urlretrieve('http://10.0.2.2:8000/'+sys.argv[1], '/root/'+sys.argv[1])" "$1" || exit 1
+bash "/root/$1" 2>&1 | tee "/root/$1.log"

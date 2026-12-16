@@ -1,0 +1,10 @@
+# Begin /etc/hosts
+
+127.0.0.1 localhost.localdomain localhost
+127.0.1.1 kmoriyam.localdomain kmoriyam
+10.0.2.15 kmoriyam.localdomain kmoriyam
+::1       localhost ip6-localhost ip6-loopback
+ff02::1   ip6-allnodes
+ff02::2   ip6-allrouters
+
+# End /etc/hosts
