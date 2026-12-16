@@ -85,7 +85,7 @@
   also runs on other PCs' CPUs). Test count not recorded.
 - 8.22–8.23 MPFR, MPC: OK.
 - 8.24–8.26 Attr, Acl, Libcap: OK. Acl: FAIL test/cp.test is expected (coreutils
-  has no ACL support yet).
+  has no ACL support yet). Acl's `make install` was missed → installed in Phase 13.
 - 8.27 Libxcrypt: OK. Obsolete API (libcrypt.so.1) skipped: nothing on the system
   needs it, and LSB compliance isn't graded.
 - 8.28 Shadow 4.18.0: YESCRYPT hashing, pwconv/grpconv, `useradd -D --gid 999`.
@@ -99,7 +99,10 @@
   - A second sanity-check attempt in /sources read stale ch.5 files (an lfs-owned
     dummy.log; fs.protected_regular blocks root from writing another user's file in
     a sticky world-writable dir) → removed them; the run in the build dir was valid.
-- 8.30–8.57: … up to XML::Parser 2.47 (make test PASS), Intltool, …: OK.
+- 8.30–8.57 Ncurses, Sed, Psmisc, Gettext, Bison, Grep, Bash, Libtool, GDBM, Gperf,
+  Expat, Inetutils, Less, Perl, XML::Parser (make test PASS), Intltool, Autoconf,
+  Automake, OpenSSL, Libelf, Libffi, Python, Flit-core, Wheel, Setuptools, Ninja,
+  Meson: OK (test results not recorded).
 - 8.58 Kmod 34.2 (meson/ninja): kmod +ZSTD +XZ +ZLIB +OPENSSL;
   modprobe/lsmod/insmod/rmmod/depmod/modinfo → ../bin/kmod.
 - Checkpoint lfs-ch8-kmod.tar.xz (1.5 GB) on ~/sgoinfre/ft_linux/.
@@ -121,8 +124,8 @@
 ## Phase 8 (continued) — Final system after the move
 - 8.59 Coreutils 9.7: check-root 1 FAIL tests/ls/capability (ls --color highlighting
   of files with capabilities; only colour escape codes differ; chroot/host-kernel
-  xattr environment; cosmetic). Main tests as tester: … (fill in).
-- 8.60 Check: OK (in the subject's list).
+  xattr environment; cosmetic). Main tests as tester: not recorded.
+- 8.60 Check: skipped by mistake (in the subject's list) → installed in Phase 13.
 - 8.61–8.64 Diffutils, Gawk, Findutils, Groff: OK.
 - 8.65 GRUB 2.12: `unset {C,CPP,CXX,LD}FLAGS` (nothing was set in the chroot anyway).
   Programs only; installation to the disk comes in chapter 10. BIOS build, no UEFI.
@@ -153,11 +156,12 @@
   Kept predictable interface names (no 9.4 commands run).
   - Interface name checked on lfs-host (same VirtualBox NIC, same PCI slot):
     `ip -br link` → enp0s3 (en = Ethernet, p0 = PCI bus 0, s3 = slot 3).
-    To confirm with `ip link` after the first boot.
+    Confirmed at the first boot (Phase 11).
 - 9.5 Network (VirtualBox NAT values instead of the book's 192.168.1.x examples):
   - /etc/sysconfig/ifconfig.enp0s3: ONBOOT=yes, SERVICE=ipv4-static, IP=10.0.2.15,
     GATEWAY=10.0.2.2, PREFIX=24, BROADCAST=10.0.2.255.
-  - /etc/resolv.conf: nameserver 10.0.2.3 (VirtualBox DNS proxy → 42 PC's DNS).
+  - /etc/resolv.conf: nameserver 10.0.2.3 (VirtualBox DNS proxy) — didn't work at first
+    boot, replaced by 8.8.8.8 + 1.1.1.1 (see Phase 11).
   - /etc/hostname: kmoriyam (subject requirement).
   - /etc/hosts: localhost; 127.0.1.1 and 10.0.2.15 → kmoriyam.localdomain kmoriyam.
 - 9.6 SysV:
@@ -231,7 +235,8 @@ type hello                   # → hello is hashed (/usr/local/bin/hello)
 ```
 
 - Works without extra steps because /usr/local/bin is in PATH (added to /etc/profile).
-- `which` is not in LFS (BLFS) → `type` is the bash built-in equivalent.
+- `which` is not in LFS (BLFS) → `type` is the bash built-in equivalent
+  (`which` was installed later, see Phase 13).
 - Uninstall (needs the build folder; /tmp is emptied at boot by the cleanfs bootscript):
 
 ```bash
@@ -242,6 +247,63 @@ make uninstall
 - LFS has no package manager (book 8.2): files installed by `make install` are only
   tracked by the package's own Makefile.
 
+## Phase 13 — Final checks (subject requirements)
+- `which`: not in LFS → BLFS script /usr/bin/which:
+  `type -pa "$@" | head -n 1 ; exit ${PIPESTATUS[0]}` (chmod 755). `which gcc` → /usr/bin/gcc.
+- Module loader demo (udev + kmod), on iptable_nat:
+  - `modinfo iptable_nat` → vermagic 6.16.1-kmoriyam SMP preempt mod_unload; depends empty
+    (netfilter/NAT are built into the kernel).
+  - `modprobe -v iptable_nat` → insmod /lib/modules/6.16.1-kmoriyam/…/iptable_nat.ko
+    (found by name through modules.dep).
+  - `lsmod` → iptable_nat 12288 0. `modprobe -rv iptable_nat` → rmmod; lsmod empty again.
+- Package-list check: scripts/check-packages.sh (run in the VM with `r check-packages.sh`).
+  One command (type -P), file ([ -e ]) or Perl module (perl -M… -e1) per subject package,
+  plus wget and the CA bundle.
+  - First run: 67 OK, 3 MISSING → Acl, Check, CA certs.
+  - CA certs: wrong target in the script. make-ca's bundle is /etc/pki/tls/certs/ca-bundle.crt
+    (ca-certificates.crt is the Debian/Ubuntu name). Script fixed.
+  - Acl: really missing. Tests had run in ch8, but `make install` was never done.
+    Reinstalled from /sources/acl-2.3.2.tar.xz on the booted system (book 8.25 commands).
+    `getfacl /etc/hostname` works.
+    Side effect: packages built after Acl in ch8 (Coreutils, Tar, …) have no ACL support.
+  - Check: really missing, tarball gone too. Downloaded in ft_linux with wget from
+    github.com/libcheck/check (release 0.15.2), md5 50fcafcecde5a380415b12e9c574e0b2 matches
+    the book. Built with the book 8.60 commands (tests skipped, optional, ~4 SBU).
+  - Final run: 70 OK, 0 MISSING (68 subject packages + wget + CA bundle).
+- Config files exported to the repo (config/, 18 files: fstab, grub.cfg, kernel.config,
+  hostname, hosts, resolv.conf, ifconfig.enp0s3, inittab, clock, console, profile, inputrc,
+  shells, usb.conf, os/lsb/lfs-release, r):
+  - scripts/export-config.sh (in the VM, via `r`) copies them to /root/config → config.tar.gz;
+    then `python3 -m http.server 8000` in /root.
+  - scripts/get-config.sh (on the 42 PC) adds a temporary NAT port forward
+    127.0.0.1:8080 → VM:8000 (`VBoxManage controlvm ft_linux natpf1 …`), downloads,
+    unpacks into config/, and removes the forward (trap … EXIT).
+
+## Phase 14 — Freeze
+- In ft_linux: rm -rf /root/config /root/config.tar.gz; `shutdown -h now`
+  (never VirtualBox "Power off" or "Save state").
+- VM state checked: VMState="poweroff"; nothing running.
+- Signature: `shasum < ft_linux.vdi` → abf25710b8fb1048daba40ceb78125a6811d76b6  -
+  saved in disk.sha. `-` = stdin (no file name), kept: it's the exact output of the
+  subject's command.
+- Safe copy: `xz -T0 -v -c ft_linux.vdi > ~/sgoinfre/ft_linux/ft_linux-final.vdi.xz`.
+  The first attempt was interrupted with Ctrl+C (xz prints nothing without -v): incomplete
+  file deleted, redone with -v.
+- Verified: `xz -dc ft_linux-final.vdi.xz | shasum` → same hash.
+- disk.sha had lost its final newline (edited) → `diff` reported a difference.
+  Fixed with `printf '\n' >> disk.sha`.
+  `shasum < ft_linux.vdi | diff - disk.sha && echo "SIGNATURE OK"` → SIGNATURE OK.
+- Old ft_linux-after-wget.vdi.xz deleted (no Acl/Check).
+- Kept on sgoinfre: ft_linux-final.vdi.xz, lfs-ch10-before-boot.tar.xz, sources-12.4/.
+
+### Evaluation day
+1. Before booting: `cd ~/goinfre/vm/ft_linux` and
+   `shasum < ft_linux.vdi | diff - ~/42_review/advanced/ft_linux/disk.sha && echo "SIGNATURE OK"`.
+2. If goinfre was wiped or the hash differs:
+   `xz -dc ~/sgoinfre/ft_linux/ft_linux-final.vdi.xz > ~/goinfre/vm/ft_linux/ft_linux.vdi`,
+   re-create the VM with scripts/03-create-ftlinux-vm.sh, check the hash again.
+3. Only then boot. Afterwards the hash differs (normal); restore from the .xz for the next one.
+- Never start ft_linux or lfs-host (with the disk attached) outside an evaluation.
+
 ## Todo
-- `which` (BLFS script), module demo (modprobe/lsmod/rmmod), package-list check script,
-  config/ files in the repo, backup, freeze image + `shasum < ft_linux.vdi` → repo.
+- Mock evaluation; Defense Q&A for ch9–11 and BLFS in the runbook.
