@@ -1,13 +1,13 @@
 let ascend_char num target =
-	if ('a' <= target && target <= 'z') then begin
+	if ('a' <= target && target <= 'z') then (
 		let small_n = num mod 26 in
 		if (int_of_char 'z' < int_of_char target + small_n) then char_of_int ((int_of_char target + small_n) - 26)
 		else char_of_int (int_of_char target + small_n)
-	end else if ('A' <= target && target <= 'Z') then begin
+	) else if ('A' <= target && target <= 'Z') then (
 		let big_n = num mod 26 in
 		if (int_of_char 'Z' < int_of_char target + big_n) then char_of_int ((int_of_char target + big_n) - 26)
 		else char_of_int (int_of_char target + big_n)
-	end else target
+	) else target
 
 	let ft_rot_n n str =
 		let f = ascend_char n in 
