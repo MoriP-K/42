@@ -1,0 +1,4 @@
+DISTRIB_ID="Linux From Scratch"
+DISTRIB_RELEASE="12.4"
+DISTRIB_CODENAME="kmoriyam"
+DISTRIB_DESCRIPTION="Linux From Scratch"
