@@ -1,0 +1,27 @@
+# コンパイル時に生成されるファイル
+*.o
+*.out
+*.obj
+
+# ログファイル
+*.log
+
+# OSごとのシステムファイル
+.DS_Store
+Thumbs.db
+
+# バイナリファイル
+*.exe
+*.dll
+*.so
+
+# エディタやIDEに関連するファイル
+.vscode/
+.idea/
+*.sublime-workspace
+*.swp
+
+# デバッグやキャッシュ用のファイル
+*.tmp
+*.bak
+*.cache
