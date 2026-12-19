@@ -1,9 +1,7 @@
 let rec ft_power a b =
 	if b == 0 then 1
 	else if b <= 1 then a
-	else begin
-		a * ft_power a (b - 1)
-	end
+	else a * ft_power a (b - 1)
 
 let () =
 	print_int (ft_power 2 4);

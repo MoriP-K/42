@@ -4,10 +4,10 @@ let is_alpha c = ('a' <= c && c <= 'z' ) || ('A' <= c && c <= 'Z')
 
 let rec check_string func i str =
 	let len = String.length str in
-	if i < len then begin
+	if i < len then (
 		if func str.[i] = true then check_string func (i + 1) str
 		else false
-	end else true
+	) else true
 
 let ft_string_all func str =
 	let i = 0 in

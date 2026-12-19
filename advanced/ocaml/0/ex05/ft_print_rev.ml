@@ -1,8 +1,8 @@
 let rec print_rev i str =
-	if i > 0 then begin
+	if i > 0 then (
 		print_char (String.get str (i - 1));
 		print_rev (i - 1) str
-	end
+	)
 
 let ft_print_rev str =
 	let len = String.length str in

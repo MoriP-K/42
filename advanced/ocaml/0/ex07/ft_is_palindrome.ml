@@ -1,12 +1,11 @@
 let rec check_string i str =
 	let start_i = i in
 	let end_j = String.length (str) - i - 1 in
-	if i < end_j then begin
-		if String.get str start_i = String.get str end_j then begin
+	if i < end_j then (
+		if String.get str start_i = String.get str end_j then (
 			check_string (i + 1) str
-		end
-		else false
-	end else true
+		) else false
+	) else true
 
 let ft_is_palindrome str =
 	let i = 0 in
