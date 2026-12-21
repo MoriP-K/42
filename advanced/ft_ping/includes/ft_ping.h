@@ -6,7 +6,7 @@
 /*   By: kmoriyam <kmoriyam@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 17:52:58 by kmoriyam          #+#    #+#             */
-/*   Updated: 2026/09/03 18:33:27 by kmoriyam         ###   ########.fr       */
+/*   Updated: 2026/12/21 21:49:29 by kmoriyam         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -114,6 +114,8 @@ void							print_result(t_stat stat, char *hostname,
 									struct addrinfo *ai);
 void							print_header_dump(t_ip_hdr *ip_header,
 									t_icmp *original_icmp);
+void							print_code_error(uint16_t code);
+
 
 void							print_usage(void);
 void							print_usage2(void);

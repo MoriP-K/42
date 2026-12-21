@@ -3,34 +3,37 @@ NAME := ft_ping
 CC := cc
 
 CFLAGS := -Wall -Wextra -Werror
-LDFLAGS := -lm
+LDLIBS := -lm
 
-# SRCDIR := src
+SRC_DIR := srcs
+OBJ_DIR := obj
+INC_DIR := includes
+
 SRCS := main.c utils.c print.c usage.c icmp.c set.c
+OBJS := $(addprefix $(OBJ_DIR)/, $(SRCS:.c=.o))
+INCLUDES := -I $(INC_DIR)
 
-# OBJDIR := obj
-OBJS := $(SRCS:.c=.o)
-
-HDR := ft_ping.h
+HDR := $(INC_DIR)/ft_ping.h
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	$(CC) $(OBJS) -o $(NAME) $(LDFLAGS)
+	$(CC) $(CFLAGS) $(OBJS) -o $(NAME) $(LDLIBS)
 
-%.o: %.c $(HDR)
-	$(CC) $(CFLAGS) -c $< -o $@
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HDR)
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -rf $(OBJS)
+	rm -rf $(OBJ_DIR)
 
 fclean: clean
 	rm -f $(NAME)
 
 re: fclean all
 
-d: CFLAGS += -g
-d: re
+debug: CFLAGS += -g
+debug: re
 
 .PHONY: all clean fclean re d
 
