@@ -6,7 +6,7 @@
 /*   By: kmoriyam <kmoriyam@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/11 16:18:38 by morip             #+#    #+#             */
-/*   Updated: 2026/12/21 22:07:14 by kmoriyam         ###   ########.fr       */
+/*   Updated: 2026/12/21 22:45:23 by kmoriyam         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -96,9 +96,11 @@ int	main(int ac, char *av[])
 	ping.sock_fd = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
 	if (ping.sock_fd == -1)
 		throw_error("socket", ping.ai);
-	set_ttl_one(ping.sock_fd);
 	print_target(&ping);
 	signal(SIGINT, signal_handler);
 	set_timeout(ping.sock_fd, ping.ai);
 	run(&ping);
 }
+
+// insert before print_target()
+// set_ttl_one(ping.sock_fd);
