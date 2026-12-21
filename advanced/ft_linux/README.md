@@ -21,7 +21,7 @@ Linux From Scratch (SysVinit edition) built in VirtualBox.
 ## check hash value
 ```bash
 cd ~/goinfre/vm/ft_linux
-shasum < ft_linux.vdi | diff - ~/42_review/advanced/ft_linux/disk.sha && echo "SIGNATURE OK"
+shasum < ft_linux.vdi | diff - <git clone dir>/disk.sha && echo "SIGNATURE OK"
 ```
 
 ## Prepare for evaluation
@@ -39,7 +39,7 @@ grep "Linux version" /var/log/kern.log
 # cat /proc/verion
 ```
 
-## Print the partitions
+## Partitions
 ```bash
 lsblk
 cat /etc/fstab
@@ -82,4 +82,24 @@ ls -l /sbin/init
 ```bash
 # run level script
 ls -l /etc/rc.d/
+```
+
+## Test scripts
+```bash
+# on 42PC dir where the script in 
+python3 -m http.server 8000
+# on VM
+cd /root/eval
+wget http://10.0.2.2:8000/ft_linux_basic.sh
+wget http://10.0.2.2:8000/ft_linux_others.sh 
+bash ft_linux_basic.sh
+bash ft_linux_others.sh
+```
+
+## Internet config
+```bash
+cat /etc/sysconfig/ifconfig.enp0s3
+ping -c 3 8.8.8.8
+wget -O - https://example.com | head
+md5sum <file>
 ```
