@@ -1,15 +1,12 @@
 let repeat_x n =
-	let rec rec_func num str =
+	let rec make_str_x num str =
 		if num < 0 then "Error"
 		else (
 			if num = 0 then str
-			else (
-				let str_x = str ^ "x" in
-				rec_func (num - 1) str_x
-			)
+			else make_str_x (num - 1) str ^ "x"
 		)
 	in
-	rec_func n ""
+	make_str_x n ""
 
 let () =
 	print_endline (repeat_x (-1));
